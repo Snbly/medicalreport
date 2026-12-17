@@ -12,7 +12,15 @@ SPLIT="${SPLIT:-test}"
 WORKERS="${WORKERS:-4}"
 RUN_NAME="${RUN_NAME:-${PROFILE}_${SPLIT}_$(date +%Y%m%d_%H%M%S)}"
 OUT_DIR="${OUT_DIR:-$ROOT/runs/$RUN_NAME}"
-PY="${PYTHON:-python3}"
+if [ -z "${PYTHON:-}" ]; then
+  if [ -x /root/workspace/envs/lingshu/bin/python ]; then
+    PY=/root/workspace/envs/lingshu/bin/python
+  else
+    PY=python3
+  fi
+else
+  PY="$PYTHON"
+fi
 EXTRA_INFER_ARGS="${EXTRA_INFER_ARGS:-}"
 
 echo "============================================================"

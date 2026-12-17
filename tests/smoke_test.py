@@ -222,9 +222,105 @@ def run_cmd(args: list[str], expect_fail: bool = False) -> subprocess.CompletedP
     return proc
 
 
+def make_raw_vendor_zip(zpath: pathlib.Path) -> None:
+    """Create a synthetic raw vendor export zip mimicking /root/workspace/202609.zip."""
+    from PIL import Image
+    import io
+
+    buf_land = io.BytesIO()
+    Image.new("RGB", (640, 360), color=(120, 60, 60)).save(buf_land, format="JPEG")
+    jpg_landscape = buf_land.getvalue()
+
+    buf_port = io.BytesIO()
+    Image.new("RGB", (300, 600), color=(250, 250, 250)).save(buf_port, format="JPEG")
+    jpg_portrait = buf_port.getvalue()
+
+    # Minimal valid .xlsx (zip with sharedStrings + sheet1)
+    xlsx_buf = io.BytesIO()
+    with zipfile.ZipFile(xlsx_buf, "w") as xzf:
+        xzf.writestr(
+            "xl/sharedStrings.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            "<si><t>检查号</t></si><si><t>姓名</t></si><si><t>身份证号</t></si><si><t>检出息肉</t></si>"
+            "<si><t>202609001</t></si><si><t>张三测试名</t></si><si><t>110101198001011234</t></si><si><t>是</t></si>"
+            "<si><t>202609002</t></si><si><t>李四测试名</t></si><si><t>110101198502025678</t></si><si><t>否</t></si>"
+            "</sst>",
+        )
+        xzf.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+            '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row>'
+            '<row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2" t="s"><v>5</v></c><c r="C2" t="s"><v>6</v></c><c r="D2" t="s"><v>7</v></c></row>'
+            '<row r="3"><c r="A3" t="s"><v>8</v></c><c r="B3" t="s"><v>9</v></c><c r="C3" t="s"><v>10</v></c><c r="D3" t="s"><v>11</v></c></row>'
+            "</sheetData></worksheet>",
+        )
+
+    with zipfile.ZipFile(zpath, "w") as zf:
+        zf.writestr("202609/肠镜视频及报告/导出批次/统计.xlsx", xlsx_buf.getvalue())
+        zf.writestr("202609/肠镜视频及报告/导出批次/肠镜视频/202609001.mp4", b"fake_mp4_skip_me")
+        for idx, (exam_id, pat_name, id_no, diag) in enumerate([
+            ("202609001", "张三测试名", "110101198001011234", "1.结肠多发息肉；2.内痔"),
+            ("202609002", "李四测试名", "110101198502025678", "结肠镜检查未见明显异常"),
+        ], start=1):
+            base = f"202609/肠镜视频及报告/导出批次/标记图片及报告/病例_{pat_name}_{exam_id}"
+            raw_txt = (
+                f"姓名：{pat_name}\n"
+                f"身份证号：{id_no}\n"
+                f"电话：13812345678\n"
+                f"检查号：{exam_id}\n"
+                f"检查日期：2026-09-1{idx}\n"
+                f"病人来源：门诊\n"
+                f"性别：男\n"
+                f"年龄：52\n"
+                f"观察范围：回盲部\n"
+                f"到达回盲部：是\n"
+                f"报告医师：王五主任\n"
+                f"镜下所见：进镜至回盲部。可见少量粪水。波士顿评分盲肠和升结肠2，肝曲横结肠脾曲3，降乙直肠2，总分7。\n"
+                f"{'局部细节：黏膜光滑（测试冒号不断行）。\n' if idx == 1 else ''}"
+                f"镜下诊断：{diag}\n"
+                f"检查类别：结肠镜\n"
+                f"临床诊断：体检\n"
+                f"送检科室：体检中心\n"
+                f"建议：定期复查\n"
+                f"助手：赵六护士\n"
+                f"活检次数：0\n"
+            )
+            zf.writestr(f"{base}/报告_{exam_id}.txt", raw_txt.encode("utf-8"))
+            # 3 landscape keyframes + 1 portrait report screenshot
+            for fno in range(1, 4):
+                zf.writestr(f"{base}/图像/img_{exam_id}_0{fno}.jpg", jpg_landscape)
+            zf.writestr(f"{base}/图像/report_page_{exam_id}.jpg", jpg_portrait)
+
+
 def main() -> None:
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="colon_v2_smoke_"))
     try:
+        # 0. Test raw vendor 202609.zip adapter (PII scrubbing + portrait exclusion + xlsx join)
+        raw_zip = tmp / "raw_202609.zip"
+        conv_out = tmp / "converted_202609"
+        make_raw_vendor_zip(raw_zip)
+        run_cmd(["code/prepare_202609_dataset.py", "--zip-path", str(raw_zip), "--out-dir", str(conv_out)])
+        conv_audit = json.loads((conv_out / "conversion_audit.json").read_text(encoding="utf-8"))
+        assert conv_audit["n_cases"] == 2
+        assert conv_audit["n_landscape_keyframes_kept"] == 6
+        assert conv_audit["n_portrait_screenshots_excluded"] == 2
+        assert conv_audit["label_positives"]["polyps"] == 1
+        assert conv_audit["label_positives"]["hemorrhoid"] == 1
+        # Verify zero PII leaked anywhere in converted directory!
+        for out_f in conv_out.rglob("*"):
+            if out_f.is_file() and out_f.suffix in (".txt", ".csv", ".json"):
+                txt_content = out_f.read_text(encoding="utf-8")
+                for secret_pii in ("张三测试名", "李四测试名", "110101198001011234", "13812345678", "王五主任", "赵六护士"):
+                    assert secret_pii not in txt_content, f"PII {secret_pii} leaked into {out_f}!"
+        # Verify multi-line findings with colon survived intact
+        assert "局部细节：黏膜光滑" in (conv_out / "cases" / "P0001.txt").read_text(encoding="utf-8")
+        # Verify converted dataset passes build_json + validate_json
+        conv_scaf = tmp / "conv_scaf"
+        run_cmd(["code/build_json.py", "--data-root", str(conv_out), "--out", str(conv_scaf), "--expected-n", "2"])
+        run_cmd(["code/validate_json.py", "--root", str(conv_scaf), "--target", "scaffold"])
+
         ds = tmp / "dataset"
         make_synthetic_dataset(ds)
 
