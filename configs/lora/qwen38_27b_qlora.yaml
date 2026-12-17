@@ -1,0 +1,45 @@
+### Qwen3.8-27B 4-bit QLoRA config (1x RTX PRO 6000D 60-84GB)
+### Note: if LLaMA-Factory template name differs for Qwen3.8 in server version, switch to ms-swift swift_train.jsonl.
+model_name_or_path: /root/workspace/models/Qwen3.8-27B
+quantization_bit: 4
+quantization_method: bnb
+image_max_pixels: 589824
+trust_remote_code: true
+
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+freeze_vision_tower: true
+freeze_multi_modal_projector: false
+
+dataset_dir: ./sft_data
+dataset: colonoscopy_report_train
+eval_dataset: colonoscopy_report_val
+template: qwen2_vl
+cutoff_len: 16384
+overwrite_cache: true
+preprocessing_num_workers: 4
+
+output_dir: ./runs/qlora_qwen38_27b
+logging_steps: 5
+save_strategy: epoch
+eval_strategy: epoch
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+plot_loss: true
+overwrite_output_dir: true
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+num_train_epochs: 4.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+gradient_checkpointing: true
+optim: paged_adamw_8bit

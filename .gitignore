@@ -1,0 +1,70 @@
+# Public repository safety: NEVER commit patient data, per-case outputs, weights, or secrets.
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Model weights & checkpoints
+models/
+checkpoints/
+lora_saves/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+*.onnx
+
+# Patient datasets & archives
+data/
+dataset*/
+medical_report*/
+202609*/
+cases/
+frames/
+labels/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Pipeline per-case outputs & logs
+runs/
+json_scaffold/
+inference/
+visual_reports/
+final_reports/
+evaluation/
+logs/
+audit/
+sft_data/
+data_audit.md
+
+# Split CSVs contain case_ids (keep local; only commit aggregate *.meta.json)
+splits/*.csv
+splits/*.jsonl
+
+# Images (allow only synthetic test fixture)
+*.jpg
+*.jpeg
+*.png
+!examples/api_test.jpg
+
+# Secrets & local overrides
+.env
+*.key
+*.pem
+configs/*secret*.json
+configs/qwen_api.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

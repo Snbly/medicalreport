@@ -1,0 +1,46 @@
+病例编号：{case_id}
+检查类型：{exam_type}
+观察范围：{observation_scope}
+
+关键帧（已按 t_offset_s 升序排列）：
+{frames}
+
+请只依据这些关键帧生成视觉报告。不要使用年龄、性别、临床诊断、病理、医生建议或任何参考报告内容。
+
+输出 JSON 必须符合以下结构（字段不可增删）：
+{{
+  "case_id": "{case_id}",
+  "normal_observations": [
+    {{
+      "anatomical_site": null,
+      "description": "",
+      "evidence_frame_ids": []
+    }}
+  ],
+  "lesions": [
+    {{
+      "lesion_id": "L001",
+      "type": "polyp",
+      "anatomical_site": null,
+      "morphology": null,
+      "surface": null,
+      "color": null,
+      "size_mm": null,
+      "certainty": "definite",
+      "description": "",
+      "evidence_frame_ids": []
+    }}
+  ],
+  "endoscopic_findings": "",
+  "visual_impression": "",
+  "not_assessable": []
+}}
+
+规则：
+- 没有明确病灶时 lesions 返回 []。
+- 不要把“局部未见异常”扩展成“整个结肠正常”。
+- 没有测量参照时 size_mm 必须为 null，不得编造 mm/cm。
+- certainty 只能使用 definite / probable / possible / uncertain / unknown。
+- evidence_frame_ids 只能使用上面列出的 frame_id。
+- 无法确认的内容写入 not_assessable，不要编造。
+- 只输出合法 JSON，不要 Markdown 代码块。

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "colonoscopy_visual_output_schema_v1.json",
+  "title": "Qwen visual report output schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id", "normal_observations", "lesions", "endoscopic_findings",
+    "visual_impression", "not_assessable"
+  ],
+  "properties": {
+    "case_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+    "normal_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["anatomical_site", "description", "evidence_frame_ids"],
+        "properties": {
+          "anatomical_site": {"type": ["string", "null"]},
+          "description": {"type": "string"},
+          "evidence_frame_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "lesions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lesion_id", "type", "anatomical_site", "morphology", "surface",
+          "color", "size_mm", "certainty", "description", "evidence_frame_ids"
+        ],
+        "properties": {
+          "lesion_id": {"type": "string"},
+          "type": {"type": "string"},
+          "anatomical_site": {"type": ["string", "null"]},
+          "morphology": {"type": ["string", "null"]},
+          "surface": {"type": ["string", "null"]},
+          "color": {"type": ["string", "null"]},
+          "size_mm": {"type": ["number", "null"], "minimum": 0},
+          "certainty": {
+            "type": "string",
+            "enum": ["definite", "probable", "possible", "uncertain", "unknown"]
+          },
+          "description": {"type": "string"},
+          "evidence_frame_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "endoscopic_findings": {"type": "string"},
+    "visual_impression": {"type": "string"},
+    "not_assessable": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "colonoscopy_report_schema_v1.json",
+  "title": "Colonoscopy structured report schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "case_info",
+    "procedure_info",
+    "bowel_preparation",
+    "visual_report",
+    "clinical_procedures",
+    "administrative_info",
+    "provenance",
+    "quality_control"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+    "case_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sex", "age", "exam_year", "patient_source", "clinical_diagnosis"],
+      "properties": {
+        "sex": {"type": ["string", "null"], "enum": ["男", "女", null]},
+        "age": {"type": ["integer", "null"], "minimum": 0, "maximum": 120},
+        "exam_year": {"type": ["integer", "null"]},
+        "patient_source": {"type": ["string", "null"]},
+        "clinical_diagnosis": {"type": ["string", "null"]}
+      }
+    },
+    "procedure_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exam_type", "exam_item", "observation_scope", "endoscope_type",
+        "report_title", "cecal_intubation", "terminal_ileum_reached",
+        "procedure_complete", "withdrawal_bucket", "withdrawal_time",
+        "insertion_time", "total_time", "video_recorded", "video_duration_s",
+        "frames_n"
+      ],
+      "properties": {
+        "exam_type": {"type": ["string", "null"]},
+        "exam_item": {"type": ["string", "null"]},
+        "observation_scope": {"type": ["string", "null"]},
+        "endoscope_type": {"type": ["string", "null"]},
+        "report_title": {"type": ["string", "null"]},
+        "cecal_intubation": {"type": ["boolean", "null"]},
+        "terminal_ileum_reached": {"type": ["boolean", "null"]},
+        "procedure_complete": {"type": ["boolean", "null"]},
+        "withdrawal_bucket": {"type": ["string", "null"]},
+        "withdrawal_time": {"type": ["string", "null"]},
+        "insertion_time": {"type": ["string", "null"]},
+        "total_time": {"type": ["string", "null"]},
+        "video_recorded": {"type": ["string", "null"]},
+        "video_duration_s": {"type": ["number", "null"]},
+        "frames_n": {"type": ["integer", "null"]}
+      }
+    },
+    "bowel_preparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boston_total", "boston_right", "boston_transverse", "boston_left",
+        "boston_text_total", "boston_text_components", "prep_description",
+        "score_consistent"
+      ],
+      "properties": {
+        "boston_total": {"type": ["integer", "null"], "minimum": 0, "maximum": 9},
+        "boston_right": {"type": ["integer", "null"], "minimum": 0, "maximum": 3},
+        "boston_transverse": {"type": ["integer", "null"], "minimum": 0, "maximum": 3},
+        "boston_left": {"type": ["integer", "null"], "minimum": 0, "maximum": 3},
+        "boston_text_total": {"type": ["integer", "null"], "minimum": 0, "maximum": 9},
+        "boston_text_components": {
+          "type": ["array", "null"],
+          "items": {"type": "integer", "minimum": 0, "maximum": 3},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "prep_description": {"type": ["string", "null"]},
+        "score_consistent": {"type": ["boolean", "null"]}
+      }
+    },
+    "visual_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "normal_observations", "lesions", "endoscopic_findings",
+        "visual_impression", "not_assessable"
+      ],
+      "properties": {
+        "normal_observations": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["anatomical_site", "description", "evidence_frame_ids"],
+                "properties": {
+                  "anatomical_site": {"type": ["string", "null"]},
+                  "description": {"type": "string"},
+                  "evidence_frame_ids": {"type": "array", "items": {"type": "string"}}
+                }
+              }
+            }
+          ]
+        },
+        "lesions": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "lesion_id", "type", "anatomical_site", "morphology",
+                  "surface", "color", "size_mm", "certainty", "description",
+                  "evidence_frame_ids"
+                ],
+                "properties": {
+                  "lesion_id": {"type": "string"},
+                  "type": {"type": "string"},
+                  "anatomical_site": {"type": ["string", "null"]},
+                  "morphology": {"type": ["string", "null"]},
+                  "surface": {"type": ["string", "null"]},
+                  "color": {"type": ["string", "null"]},
+                  "size_mm": {"type": ["number", "null"], "minimum": 0},
+                  "certainty": {
+                    "type": "string",
+                    "enum": ["definite", "probable", "possible", "uncertain", "unknown"]
+                  },
+                  "description": {"type": "string"},
+                  "evidence_frame_ids": {"type": "array", "items": {"type": "string"}}
+                }
+              }
+            }
+          ]
+        },
+        "endoscopic_findings": {"type": ["string", "null"]},
+        "visual_impression": {"type": ["string", "null"]},
+        "not_assessable": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "array", "items": {"type": "string"}}
+          ]
+        }
+      }
+    },
+    "clinical_procedures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "biopsy", "biopsy_sites", "biopsy_site_count", "biopsy_specimens",
+        "pathology_sent", "pathology_urgent", "pathology_result",
+        "pathology_concordance_raw", "resection", "resection_methods",
+        "clip_applied", "treatment_item"
+      ],
+      "properties": {
+        "biopsy": {"type": ["boolean", "null"]},
+        "biopsy_sites": {"type": "array", "items": {"type": "string"}},
+        "biopsy_site_count": {"type": ["integer", "null"], "minimum": 0},
+        "biopsy_specimens": {"type": ["integer", "null"], "minimum": 0},
+        "pathology_sent": {"type": ["boolean", "null"]},
+        "pathology_urgent": {"type": ["string", "null"]},
+        "pathology_result": {"type": ["string", "null"]},
+        "pathology_concordance_raw": {"type": ["string", "null"]},
+        "resection": {"type": ["boolean", "null"]},
+        "resection_methods": {"type": "array", "items": {"type": "string"}},
+        "clip_applied": {"type": ["boolean", "null"]},
+        "treatment_item": {"type": ["string", "null"]}
+      }
+    },
+    "administrative_info": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "report_physician", "assistant", "applicant", "department",
+        "charge", "positive", "is_structured", "printed", "word_bank",
+        "ca_type", "send_type", "detected_early_cancer", "detected_adenoma"
+      ],
+      "properties": {
+        "report_physician": {"type": ["string", "null"]},
+        "report_physician_2": {"type": ["string", "null"]},
+        "assistant": {"type": ["string", "null"]},
+        "applicant": {"type": ["string", "null"]},
+        "department": {"type": ["string", "null"]},
+        "charge": {"type": ["integer", "null"]},
+        "positive": {"type": ["string", "null"]},
+        "is_structured": {"type": ["string", "null"]},
+        "printed": {"type": ["string", "null"]},
+        "word_bank": {"type": ["string", "null"]},
+        "ca_type": {"type": ["string", "null"]},
+        "send_type": {"type": ["string", "null"]},
+        "detected_early_cancer": {"type": ["string", "null"]},
+        "detected_adenoma": {"type": ["string", "null"]},
+        "hp_judgement": {"type": ["string", "null"]},
+        "dhpt_reason": {"type": ["string", "null"]}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_dataset", "source_txt", "source_csv", "source_frame_index",
+        "field_sources", "raw_fields", "raw_text_fields", "visual_generation",
+        "prompt_version"
+      ],
+      "properties": {
+        "source_dataset": {"type": "string"},
+        "source_txt": {"type": "string"},
+        "source_csv": {"type": "string"},
+        "source_frame_index": {"type": "string"},
+        "field_sources": {"type": "object", "additionalProperties": {"type": "string"}},
+        "raw_fields": {"type": "object", "additionalProperties": true},
+        "raw_text_fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["findings", "diagnosis", "clinical_diagnosis", "recommendation", "biopsy_sites"],
+          "properties": {
+            "findings": {"type": "string"},
+            "diagnosis": {"type": "string"},
+            "clinical_diagnosis": {"type": "string"},
+            "recommendation": {"type": "string"},
+            "biopsy_sites": {"type": "string"}
+          }
+        },
+        "visual_generation": {"type": ["object", "null"], "additionalProperties": true},
+        "prompt_version": {"type": ["string", "null"]}
+      }
+    },
+    "quality_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_valid", "conflicts", "missing_fields", "label_flags", "notes",
+        "ethics_gate"
+      ],
+      "properties": {
+        "schema_valid": {"type": ["boolean", "null"]},
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["type", "severity", "details"],
+            "properties": {
+              "type": {"type": "string"},
+              "severity": {"type": "string", "enum": ["info", "warning", "error"]},
+              "details": {"type": "object", "additionalProperties": true}
+            }
+          }
+        },
+        "missing_fields": {"type": "array", "items": {"type": "string"}},
+        "label_flags": {"type": "array", "items": {"type": "string"}},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "ethics_gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ethics_approval_id", "data_security_approval_id", "no_export_commitment", "inference_allowed", "reason"],
+          "properties": {
+            "ethics_approval_id": {"type": ["string", "null"]},
+            "data_security_approval_id": {"type": ["string", "null"]},
+            "no_export_commitment": {"type": ["string", "null"]},
+            "inference_allowed": {"type": "boolean"},
+            "reason": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

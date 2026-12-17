@@ -1,0 +1,7 @@
+{
+  "ethics_approval_id": "",
+  "data_security_approval_id": "",
+  "no_export_commitment": "",
+  "approved": false,
+  "notes": "Data card currently has blank placeholders for ethics approval, hospital data-security approval, and no-export commitment. Do not run real-case inference until these are filled with documented approvals."
+}
