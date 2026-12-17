@@ -1,0 +1,95 @@
+{
+  "name": "split_v1",
+  "generated_at": "2026-12-17T05:09:40.398465+00:00",
+  "method": "multi_label_iterative_stratification_v1",
+  "seed": 20261217,
+  "group_column_used": "patient_id",
+  "multi_case_groups_detected": 0,
+  "target_ratios": {
+    "train": 0.6,
+    "val": 0.15,
+    "test": 0.25
+  },
+  "k_folds": 5,
+  "split_csv_filename": "split_v1.csv",
+  "split_csv_sha256": "1637a14efe713ca837e8507000b7815b744269fb413928cd407d46909b0597f2",
+  "group_disjoint_verified": true,
+  "splits": {
+    "train": {
+      "n_cases": 54,
+      "n_groups": 54,
+      "n_frames": 447,
+      "n_any_lesion": 48,
+      "label_positives": {
+        "polyps": 28,
+        "hemorrhoid": 36,
+        "diverticulosis": 5,
+        "erosion": 1,
+        "scar": 1,
+        "ulcer": 1,
+        "colitis": 6,
+        "no_lesion": 6
+      }
+    },
+    "val": {
+      "n_cases": 14,
+      "n_groups": 14,
+      "n_frames": 116,
+      "n_any_lesion": 13,
+      "label_positives": {
+        "polyps": 7,
+        "hemorrhoid": 9,
+        "diverticulosis": 1,
+        "erosion": 0,
+        "scar": 0,
+        "ulcer": 0,
+        "colitis": 1,
+        "no_lesion": 1
+      }
+    },
+    "test": {
+      "n_cases": 23,
+      "n_groups": 23,
+      "n_frames": 191,
+      "n_any_lesion": 20,
+      "label_positives": {
+        "polyps": 12,
+        "hemorrhoid": 15,
+        "diverticulosis": 2,
+        "erosion": 1,
+        "scar": 0,
+        "ulcer": 0,
+        "colitis": 3,
+        "no_lesion": 3
+      }
+    },
+    "all": {
+      "n_cases": 91,
+      "n_groups": 91,
+      "n_frames": 754,
+      "n_any_lesion": 81,
+      "label_positives": {
+        "polyps": 47,
+        "hemorrhoid": 60,
+        "diverticulosis": 8,
+        "erosion": 2,
+        "scar": 1,
+        "ulcer": 1,
+        "colitis": 10,
+        "no_lesion": 10
+      }
+    }
+  },
+  "fold_case_counts": {
+    "fold_0": 20,
+    "fold_1": 17,
+    "fold_2": 18,
+    "fold_3": 18,
+    "fold_4": 18
+  },
+  "warnings": [
+    "Primary class 'erosion' (erosion) has only 1 positive case(s) in test; rely on macro/micro F1 + bootstrap CI or 5-fold CV rather than single-class F1.",
+    "Primary class 'scar' (scar) has only 0 positive case(s) in test; rely on macro/micro F1 + bootstrap CI or 5-fold CV rather than single-class F1."
+  ],
+  "public_repo_safe": true
+}
