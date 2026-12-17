@@ -8,10 +8,10 @@ __pycache__/
 .venv/
 venv/
 
-# Model weights & checkpoints
-models/
-checkpoints/
-lora_saves/
+# Model weights & checkpoints (anchored to repo root so configs/models/ is tracked!)
+/models/
+/checkpoints/
+/lora_saves/
 *.safetensors
 *.bin
 *.pt

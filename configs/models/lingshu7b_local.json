@@ -1,0 +1,16 @@
+{
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "lingshu-7b",
+  "hf_model_dir": "/root/workspace/models/Lingshu-7B",
+  "api_key": "EMPTY",
+  "provider": "local-vllm",
+  "local_only": true,
+  "timeout_s": 600,
+  "max_tokens": 1600,
+  "temperature": 0.2,
+  "top_p": 0.8,
+  "top_k": 20,
+  "presence_penalty": 0.0,
+  "repetition_penalty": 1.05,
+  "chat_template_kwargs": null
+}
