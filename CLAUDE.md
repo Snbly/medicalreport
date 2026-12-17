@@ -16,7 +16,7 @@ You are the **Server Execution Agent (Claude Code)** collaborating with the **Lo
 4. **Domestic Network Only**:
    - The server cannot access Google or `huggingface.co` directly.
    - Use domestic mirrors for Python packages (`pip install -i https://pypi.tuna.tsinghua.edu.cn/simple ...`).
-   - Model weights (~130 GB) are transferred from the user's local PC via SFTP (FileZilla) into `/root/workspace/models/`. Verify `sha256sum -c SHA256SUMS` after upload.
+   - Model weights (~130 GB) are available on **domestic ModelScope (`modelscope.cn`)**! Test `modelscope.cn` connectivity in P0; if reachable, download directly on the server via `python3 scripts/download_modelscope.py --out-dir /root/workspace/models` (pure stdlib, HTTP Range resume + SHA-256 verification). Otherwise receive via SFTP into `/root/workspace/models/`.
 5. **Hardware Envelope (Isolated Container)**:
    - GPUs: `1× RTX PRO 6000D (84 GB)` + `4× RTX 4090 (24 GB)`.
    - **Immediate window**: RTX PRO 6000D cap is **60 GB** (set `MEM_UTIL=0.68` on 84 GB card so total allocation stays ≤ 60 GB; use `MODE=fp8` for 27B/32B if running inside 60 GB).
