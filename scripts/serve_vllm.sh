@@ -35,6 +35,7 @@ MODE="${MODE:-bf16}"          # bf16 | fp8
 TP="${TP:-1}"
 MEM_UTIL="${MEM_UTIL:-0.65}"
 MAX_LEN="${MAX_LEN:-32768}"
+MAX_NUM_SEQS="${MAX_NUM_SEQS:-64}"
 MAX_IMAGES="${MAX_IMAGES:-12}"
 MAX_PIXELS="${MAX_PIXELS:-802816}"
 LORA_PATH="${LORA_PATH:-}"
@@ -80,6 +81,7 @@ exec "$VLLM_BIN" serve "$MODEL_DIR" \
   --port "$PORT" \
   --tensor-parallel-size "$TP" \
   --max-model-len "$MAX_LEN" \
+  --max-num-seqs "$MAX_NUM_SEQS" \
   --gpu-memory-utilization "$MEM_UTIL" \
   --limit-mm-per-prompt "{\"image\": ${MAX_IMAGES}}" \
   --mm-processor-kwargs "{\"max_pixels\": ${MAX_PIXELS}}" \

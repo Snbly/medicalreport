@@ -69,14 +69,21 @@ Inspect the container and `/root/workspace/202609.zip` (do not start training ye
 5. Write aggregate results (including `conversion_audit.json` summary, `split_v1.meta.json` counts, download progress, and `Lingshu-7B` vLLM serving test) into `handoff/02_data_env_split.md`, run `python3 scripts/check_public_repo_safety.py`, commit `handoff/02_data_env_split.md` + `splits/split_v1.meta.json`, and push!
 6. **GATE G1**: Wait for User/Local Agent approval of `split_v1.meta.json` and `conversion_audit.json` before running `SPLIT=test` inference (`P4`).
 
-### Phase P4 — Zero-Shot Direct Comparison
-1. Optional sanity check / decoding parameter check on `SPLIT=val` (`presence_penalty`, `max_tokens`, `--guided-json`). Pick **one** config per model.
-2. Evaluate **once** on `SPLIT=test` for each model:
-   - **E1**: `PROFILE=qwen38_27b_local SPLIT=test RUN_NAME=E1_qwen38_27b_zeroshot_test bash run_all.sh`
-   - **E2**: `PROFILE=lingshu7b_local SPLIT=test RUN_NAME=E2_lingshu7b_zeroshot_test bash run_all.sh`
-   - **E3**: `PROFILE=lingshu32b_local SPLIT=test RUN_NAME=E3_lingshu32b_zeroshot_test bash run_all.sh`
-3. Summarize aggregate `metrics_summary.json` and `inference_summary.json` into `handoff/04_zeroshot.md` (no per-case rows!).
+### Frozen Split Hash (Gate G1 Approved)
+- `splits/split_v1.csv` SHA-256: **`1637a14efe713ca837e8507000b7815b744269fb413928cd407d46909b0597f2`** (`train=54`, `val=14`, `test=23`, `seed=20261217`).
+- Never regenerate or modify `splits/split_v1.csv`. Verify `sha256sum splits/split_v1.csv` before P4 and P5.
 
-### Phase P5 — LoRA / QLoRA Fine-Tuning
-1. **P5a Pilot**: Train `Lingshu-7B` LoRA (`bash scripts/train_lora.sh configs/lora/lingshu7b_lora.yaml`), serve best val checkpoint with `LORA_PATH=... bash scripts/serve_vllm.sh`, verify on `SPLIT=val` (and record `E4` on `SPLIT=test`). Write `handoff/05a_pilot.md`.
-2. **P5b Main Comparison**: Run 4-bit QLoRA on RTX PRO 6000D for `Qwen3.8-27B` (`configs/lora/qwen38_27b_qlora.yaml`, `E5`) and `Lingshu-32B` (`configs/lora/lingshu32b_qlora.yaml`, `E6`), select best checkpoint strictly on `val`, and evaluate each once on `SPLIT=test`. Write `handoff/05b_lora.md`.
+### Phase P4 — Zero-Shot Direct Comparison
+1. Check `nvidia-smi` first:
+   - Use **native `bf16`** for `Qwen3.8-27B` and `Lingshu-32B` if `GPU 4` now has ≥ 78 GiB free (`MODE=bf16 MEM_UTIL=0.90`) OR all `4× RTX 4090` have ≥ 21 GiB free (`MODE=bf16 TP=4 CUDA_VISIBLE_DEVICES=0,1,2,3 MEM_UTIL=0.88`).
+   - Otherwise use `MODE=fp8 MEM_UTIL=0.65 CUDA_VISIBLE_DEVICES=4` for **both** `Qwen3.8-27B` and `Lingshu-32B` (keep both large models at identical precision for fairness; `Lingshu-7B` always uses `MODE=bf16`).
+2. Sanity check / decoding check on `SPLIT=val` (14 cases) first: verify JSON legality rate and Chinese output; only test `--guided-json` on `val` if JSON legality < 100%. Lock **one** config per model before touching `test`.
+3. Evaluate **once** on `SPLIT=test` (23 cases) for each model (`WORKERS=2` or `4`):
+   - **E1**: `DATA_ROOT=/root/workspace/data/medical_report PROFILE=qwen38_27b_local SPLIT=test RUN_NAME=E1_qwen38_27b_zeroshot_test bash run_all.sh`
+   - **E2**: `DATA_ROOT=/root/workspace/data/medical_report PROFILE=lingshu7b_local SPLIT=test RUN_NAME=E2_lingshu7b_zeroshot_test bash run_all.sh`
+   - **E3**: `DATA_ROOT=/root/workspace/data/medical_report PROFILE=lingshu32b_local SPLIT=test RUN_NAME=E3_lingshu32b_zeroshot_test bash run_all.sh`
+4. Summarize `val` tuning + `test` `metrics_summary.json` (including 95% bootstrap CIs) and `inference_summary.json` into `handoff/04_zeroshot.md` (no per-case rows!), pass `check_public_repo_safety.py`, commit & push!
+
+### Phase P5 — LoRA / QLoRA Fine-Tuning (via `ms-swift 4.6+`)
+1. **P5a Pilot**: Train `Lingshu-7B` LoRA (`CUDA_VISIBLE_DEVICES=4 MODEL=lingshu-7b QUANT=none bash scripts/train_lora.sh`), serve best val checkpoint via vLLM (`LORA_PATH=...`) or `swift export --merge_lora true` into `/root/workspace/models/merged_lora_lingshu7b` and serve with vLLM, verify on `SPLIT=val`, then evaluate **once** on `SPLIT=test` (`E4`). Write `handoff/05a_pilot.md` and push.
+2. **P5b Main Comparison**: Run 4-bit QLoRA on `GPU 4` for `Qwen3.8-27B` (`MODEL=qwen3.8-27b QUANT=bnb4 bash scripts/train_lora.sh`, `E5`) and `Lingshu-32B` (`MODEL=lingshu-32b QUANT=bnb4 bash scripts/train_lora.sh`, `E6`), select best checkpoint strictly on `val`, merge/serve via vLLM, and evaluate each **once** on `SPLIT=test`. Write `handoff/05b_lora.md` and push.
